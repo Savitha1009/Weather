@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A real-time, interactive weather dashboard with responsive layouts, hourly trends, 7-day forecast, and dynamic weather-adaptive styling.">
+  <title>Skyline Weather | Real-Time Dashboard</title>
+  
+  <!-- Google Fonts: Outfit for sleek typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Main Javascript (defer to load after DOM structure) -->
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Ambient Backdrop Glows (CSS-animated gradients that change with weather) -->
+  <div class="ambient-glow bg-glow-1"></div>
+  <div class="ambient-glow bg-glow-2"></div>
+
+  <div class="app-container">
+    <!-- Header / Search Area -->
+    <header class="dashboard-header">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25"></path>
+          <line x1="8" y1="16" x2="8.01" y2="16"></line>
+          <line x1="8" y1="20" x2="8.01" y2="20"></line>
+          <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          <line x1="12" y1="22" x2="12.01" y2="22"></line>
+          <line x1="16" y1="16" x2="16.01" y2="16"></line>
+          <line x1="16" y1="20" x2="16.01" y2="20"></line>
+        </svg>
+        <h1>Skyline<span>Weather</span></h1>
+      </div>
+      
+      <div class="search-wrapper">
+        <div class="search-bar">
+          <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="city-search" placeholder="Search for a city..." autocomplete="off">
+          <button id="current-location-btn" title="Use Current Location">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M12 2v2M12 20v2M4 12H2M22 12h-2"></path>
+            </svg>
+            <span>Locate</span>
+          </button>
+        </div>
+        <!-- Autocomplete Suggestions List -->
+        <ul id="suggestions-list" class="suggestions-list hidden"></ul>
+      </div>
+    </header>
+
+    <!-- Main Grid Layout -->
+    <main class="dashboard-grid">
+      <!-- Loading Overlay Screen -->
+      <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner-container">
+          <div class="meteor-spinner"></div>
+          <p>Fetching weather conditions...</p>
+        </div>
+      </div>
+
+      <!-- Left Column: Current weather hero and details -->
+      <section class="left-column">
+        <!-- Weather Hero Card -->
+        <div class="card weather-hero-card" id="weather-hero">
+          <div class="hero-top">
+            <div class="hero-meta">
+              <h2 id="location-name">---</h2>
+              <p id="local-time">---</p>
+            </div>
+            <div id="hero-weather-icon" class="hero-icon-container">
+              <!-- Inline Dynamic SVG weather icon loaded via JS -->
+              <svg class="weather-svg" viewBox="0 0 64 64" width="80" height="80"><circle cx="32" cy="32" r="12" fill="#ffb300"/></svg>
+            </div>
+          </div>
+          
+          <div class="hero-bottom">
+            <div class="temperature-container">
+              <span id="current-temp">--</span><span class="temp-unit">°C</span>
+            </div>
+            <div class="weather-summary">
+              <span id="weather-desc">Loading...</span>
+              <div class="temp-range">
+                <span>H: <strong id="temp-max">--°</strong></span>
+                <span>L: <strong id="temp-min">--°</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weather Details Grid -->
+        <div class="details-section-title">Today's Details</div>
+        <div class="details-grid">
+          <!-- Real Feel Apparent Temp -->
+          <div class="card detail-card">
+            <div class="detail-header">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+              </svg>
+              <span>Apparent Temp</span>
+            </div>
+            <div class="detail-value" id="val-apparent-temp">--°C</div>
+            <div class="detail-subtitle" id="desc-apparent-temp">--</div>
+          </div>
+
+          <!-- Humidity -->
+          <div class="card detail-card">
+            <div class="detail-header">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+              </svg>
+              <span>Humidity</span>
+            </div>
+            <div class="detail-value" id="val-humidity">--%</div>
+            <div class="detail-subtitle" id="desc-humidity">--</div>
+          </div>
+
+          <!-- Wind Speed & Direction -->
+          <div class="card detail-card">
+            <div class="detail-header">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+              </svg>
+              <span>Wind Speed</span>
+            </div>
+            <div class="detail-value" id="val-wind">-- km/h</div>
+            <div class="detail-subtitle" id="val-wind-dir">--</div>
+          </div>
+
+          <!-- UV Index -->
+          <div class="card detail-card">
+            <div class="detail-header">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+              <span>UV Index</span>
+            </div>
+            <div class="detail-value" id="val-uv">--</div>
+            <div class="detail-subtitle" id="desc-uv">--</div>
+          </div>
+
+          <!-- Sunrise & Sunset -->
+          <div class="card detail-card">
+            <div class="detail-header">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 18a5 5 0 0 0-10 0"></path>
+                <line x1="12" y1="2" x2="12" y2="9"></line>
+                <line x1="4.22" y1="10.22" x2="5.64" y2="11.64"></line>
+                <line x1="1" y1="18" x2="3" y2="18"></line>
+                <line x1="21" y1="18" x2="23" y2="18"></line>
+                <line x1="18.36" y1="11.64" x2="19.78" y2="10.22"></line>
+                <line x1="23" y1="22" x2="1" y2="22"></line>
+                <polyline points="8 6 12 2 16 6"></polyline>
+              </svg>
+              <span>Sunrise / Sunset</span>
+            </div>
+            <div class="detail-value" id="val-sun-times" style="font-size: 1.1rem; line-height: 1.4;">
+              <span style="display:block">☀️ --:--</span>
+              <span style="display:block">🌙 --:--</span>
+            </div>
+            <div class="detail-subtitle">Local solar times</div>
+          </div>
+
+          <!-- Air Pressure -->
+          <div class="card detail-card">
+            <div class="detail-header">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>Pressure</span>
+            </div>
+            <div class="detail-value" id="val-pressure">-- hPa</div>
+            <div class="detail-subtitle" id="desc-pressure">--</div>
+          </div>
+        </div>
+
+        <!-- Hourly Forecast Slider -->
+        <div class="details-section-title">Hourly Trend (Next 24h)</div>
+        <div class="card hourly-forecast-card">
+          <div class="hourly-slider" id="hourly-slider-container">
+            <!-- Dynamically populated via JS -->
+            <div class="hourly-item-placeholder">No data loaded yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Forecast & History -->
+      <section class="right-column">
+        <!-- 7-Day Forecast Card -->
+        <div class="card forecast-7day-card">
+          <h3>7-Day Forecast</h3>
+          <div class="forecast-list" id="weekly-forecast-container">
+            <!-- Dynamically populated via JS -->
+            <div class="forecast-item-placeholder">No weekly data.</div>
+          </div>
+        </div>
+
+        <!-- Recent Searches & Favorites -->
+        <div class="card recent-searches-card">
+          <h3>Recent Locations</h3>
+          <div class="recent-list" id="recent-locations-container">
+            <p class="empty-recent-msg">No recently searched locations.</p>
+          </div>
+          <button id="clear-recent-btn" class="clear-recent-btn hidden">Clear History</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Data provided under Attribution 4.0 by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
+    </footer>
+  </div>
+
+  <!-- Toast Notification System (for errors, offline alerts) -->
+  <div id="toast-container" class="toast-container"></div>
+</body>
+</html>
